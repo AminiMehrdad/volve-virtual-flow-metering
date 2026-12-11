@@ -1,0 +1,20 @@
+split_config: configs/splits.yaml
+processed_data: data/processed/daily_processed.csv
+outputs_dir: outputs/diagnostics/task_a1_condition_shift
+report_path: docs/TASK_A1_CONDITION_SHIFT_REPORT.md
+seed: 42
+seed_list: [42]
+
+# Frozen from domain-robust LOWO selection (val only) — not re-tuned on TEST.
+feature_set: A1_physical_compact
+scaler: robust
+artifact_policy: keep_zeros
+xgb_params:
+  n_estimators: 300
+  max_depth: 5
+  learning_rate: 0.03
+
+# LOWO evaluation splits to report (selection already frozen; TEST reported but not used for decisions).
+report_splits: [val, test]
+
+adaptation_protocol_path: docs/TASK_A1_ADAPTATION_PROTOCOL.md

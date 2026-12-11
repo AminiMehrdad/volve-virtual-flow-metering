@@ -1,0 +1,54 @@
+# Irregular vs contiguous training-window sensitivity for Task A1.
+# NOT production. NOT HPO. Does not score Test. Does not modify locked split.
+# Evidence class: descriptive sensitivity — not model selection.
+
+run_status: DIAGNOSTIC_VALIDATION_ONLY
+evidence_class: descriptive_diagnostic_not_model_selection
+
+processed_data: data/processed/daily_with_split.csv
+split_config: configs/splits.yaml
+outputs_dir: outputs/diagnostics/task_a1_irregular_window_sensitivity
+report_path: docs/A1_IRREGULAR_WINDOW_SENSITIVITY.md
+
+seed: 0
+seq_len: 10
+feature_cols:
+  - ON_STREAM_HRS
+  - AVG_DOWNHOLE_PRESSURE
+  - AVG_DOWNHOLE_TEMPERATURE
+  - AVG_DP_TUBING
+  - AVG_CHOKE_SIZE_P
+  - AVG_WHP_P
+  - AVG_WHT_P
+  - DP_CHOKE_SIZE
+
+# Contiguous definition: every adjacent observation is exactly 1 calendar day apart.
+contiguous_rule: all_adjacent_deltas_eq_1
+
+# Diagnostic CNN — identical for both arms; uses A1_CNN1D_LSTM_v1 class unchanged.
+cnn:
+  epochs: 12
+  batch_size: 64
+  learning_rate: 0.001
+  device: cpu
+  n_filters_l1: 16
+  n_filters_l2: 32
+  kernel_size: 3
+  lstm_units: 64
+  lstm_layers: 1
+  dense_units: 32
+  # Fixed-length schedule; final epoch weights used (no val-based checkpointing).
+  use_final_epoch_weights: true
+
+arms:
+  A_original:
+    description: Train on all currently eligible training windows.
+  B_contiguous_only:
+    description: Train only on windows where every adjacent observation is exactly one calendar day apart.
+
+notes: >
+  Both arms share architecture, seed, optimizer, LR, epochs, and batch size.
+  Preprocessing (ffill + train medians + StandardScaler) is refit on each arm's
+  training-window daily rows only. Validation prediction keys are locked to the
+  same 628 rows. No Test access. Sensitivity only — do not treat either arm as
+  universally superior.

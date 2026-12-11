@@ -1,0 +1,149 @@
+# Reconstructed feature reference — NOT the final task feature lists.
+# status: reconstructed (pending author confirmation from old code)
+# Paper claimed ~37 features fed to tab2img. Exact recipe unknown; do not treat as ground truth.
+
+status: reconstructed
+source: "Inferred from manuscript text (Table 2 + downhole P/T + 5 well one-hots + oil lags 1-10 + calendar + stated engineered features). Marked reconstructed until old code list arrives."
+n_features_claimed_in_paper: 37
+n_features_this_reconstruction: 37
+
+# Reference bag used only for documentation / parity discussion.
+reference_features:
+  sensor_ops_same_day:  # 10
+    - ON_STREAM_HRS
+    - AVG_DOWNHOLE_PRESSURE
+    - AVG_DOWNHOLE_TEMPERATURE
+    - AVG_DP_TUBING
+    - AVG_CHOKE_SIZE_P
+    - AVG_WHP_P
+    - AVG_WHT_P
+    - DP_CHOKE_SIZE
+    - BORE_GAS_VOL
+    - BORE_WAT_VOL
+  well_one_hot:  # 5 (pooled scenario only)
+    - well_NO_15_9-F-1_C
+    - well_NO_15_9-F-11_H
+    - well_NO_15_9-F-12_H
+    - well_NO_15_9-F-14_H
+    - well_NO_15_9-F-15_D
+  oil_lags:  # 10
+    - BORE_OIL_VOL_lag1
+    - BORE_OIL_VOL_lag2
+    - BORE_OIL_VOL_lag3
+    - BORE_OIL_VOL_lag4
+    - BORE_OIL_VOL_lag5
+    - BORE_OIL_VOL_lag6
+    - BORE_OIL_VOL_lag7
+    - BORE_OIL_VOL_lag8
+    - BORE_OIL_VOL_lag9
+    - BORE_OIL_VOL_lag10
+  calendar:  # 4
+    - year
+    - month
+    - day
+    - weekday
+  # 10+5+10+4 = 29; remaining 8 slots were "engineered" in the paper without a full list.
+  engineered_placeholders_unverified:  # 8 — DO NOT use in modeling until defined
+    - engineered_placeholder_1
+    - engineered_placeholder_2
+    - engineered_placeholder_3
+    - engineered_placeholder_4
+    - engineered_placeholder_5
+    - engineered_placeholder_6
+    - engineered_placeholder_7
+    - engineered_placeholder_8
+
+# Final modeling feature lists are task-specific (see below). These are the frozen
+# working sets for the new codebase until the author supplies the old list.
+
+task_A1_vfm_sensors_only:
+  description: "Same-day VFM without oil lags"
+  target: BORE_OIL_VOL
+  features:
+    - ON_STREAM_HRS
+    - AVG_DOWNHOLE_PRESSURE
+    - AVG_DOWNHOLE_TEMPERATURE
+    - AVG_DP_TUBING
+    - AVG_CHOKE_SIZE_P
+    - AVG_WHP_P
+    - AVG_WHT_P
+    - DP_CHOKE_SIZE
+    - BORE_GAS_VOL
+    - BORE_WAT_VOL
+    - year
+    - month
+    - day
+    - weekday
+  well_one_hot_pooled_only: true
+
+task_A2_vfm_sensors_plus_oil_lags:
+  description: "Paper-like VFM with oil lags 1-10 (same-day sensors allowed)"
+  target: BORE_OIL_VOL
+  features:
+    - ON_STREAM_HRS
+    - AVG_DOWNHOLE_PRESSURE
+    - AVG_DOWNHOLE_TEMPERATURE
+    - AVG_DP_TUBING
+    - AVG_CHOKE_SIZE_P
+    - AVG_WHP_P
+    - AVG_WHT_P
+    - DP_CHOKE_SIZE
+    - BORE_GAS_VOL
+    - BORE_WAT_VOL
+    - BORE_OIL_VOL_lag1
+    - BORE_OIL_VOL_lag2
+    - BORE_OIL_VOL_lag3
+    - BORE_OIL_VOL_lag4
+    - BORE_OIL_VOL_lag5
+    - BORE_OIL_VOL_lag6
+    - BORE_OIL_VOL_lag7
+    - BORE_OIL_VOL_lag8
+    - BORE_OIL_VOL_lag9
+    - BORE_OIL_VOL_lag10
+    - year
+    - month
+    - day
+    - weekday
+  well_one_hot_pooled_only: true
+
+task_B_forecast_1d:
+  description: >
+    Predict next-day rate_per_hour on operating days. No same-day (t+1) sensors.
+    Uses last_operating_rate, days_since_last_operating, and lagged rates that do
+    not naively cross shut-ins.
+  primary_target: rate_per_hour
+  secondary_volume_reconstructions:
+    - predicted_rate * true_hours_oracle
+    - predicted_rate * assumed_hours_24
+    - predicted_rate * last_observed_hours
+  features:
+    - last_operating_rate
+    - days_since_last_operating
+    - rate_per_hour_lag1_operating
+    - rate_per_hour_lag2_operating
+    - rate_per_hour_lag3_operating
+    - rate_per_hour_lag4_operating
+    - rate_per_hour_lag5_operating
+    - rate_per_hour_lag6_operating
+    - rate_per_hour_lag7_operating
+    - rate_per_hour_lag8_operating
+    - rate_per_hour_lag9_operating
+    - rate_per_hour_lag10_operating
+    - ON_STREAM_HRS_lag1
+    - AVG_DOWNHOLE_PRESSURE_lag1
+    - AVG_DOWNHOLE_TEMPERATURE_lag1
+    - AVG_DP_TUBING_lag1
+    - AVG_CHOKE_SIZE_P_lag1
+    - AVG_WHP_P_lag1
+    - AVG_WHT_P_lag1
+    - DP_CHOKE_SIZE_lag1
+    - BORE_GAS_VOL_lag1
+    - BORE_WAT_VOL_lag1
+    - year_tplus1
+    - month_tplus1
+    - day_tplus1
+    - weekday_tplus1
+  well_one_hot_pooled_only: true
+  notes:
+    - Shut-in days evaluated in a separate table; not mixed into primary averages.
+    - Rows with hours_gt_24_5 are excluded from rate-per-hour train/eval.

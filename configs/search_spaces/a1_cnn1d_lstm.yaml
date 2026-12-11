@@ -1,0 +1,45 @@
+# Fair HPO search space for A1_CNN1D_LSTM_v1 (tabular sequences; NOT tab2img).
+# Used identically by PSO / Random / Optuna.
+model: cnn_lstm
+architecture_name: A1_CNN1D_LSTM_v1
+parameters:
+  n_filters_l1:
+    type: int
+    low: 8
+    high: 48
+  n_filters_l2:
+    type: int
+    low: 16
+    high: 96
+  kernel_size:
+    type: categorical
+    choices: [2, 3]
+  lstm_units:
+    type: int
+    low: 32
+    high: 128
+  lstm_layers:
+    type: int
+    low: 1
+    high: 2
+  lstm_dropout:
+    type: float
+    low: 0.0
+    high: 0.3
+  dense_units:
+    type: int
+    low: 16
+    high: 128
+  learning_rate:
+    type: float
+    low: 1.0e-4
+    high: 5.0e-3
+    log: true
+  batch_size:
+    type: categorical
+    choices: [32, 64]
+  seq_len:
+    type: fixed
+    value: 10
+notes: >
+  Validation-only fitness. Same space/budget for PSO, Random, Optuna.

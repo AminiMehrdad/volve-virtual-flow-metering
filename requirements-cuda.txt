@@ -1,0 +1,20 @@
+# CUDA torch lock — PIN AFTER nvidia-smi on the H200 host.
+# Do not assume cu124 until driver capability is confirmed.
+# Example pins (replace CUDA tag to match host):
+#
+#   pip install torch --index-url https://download.pytorch.org/whl/cu124
+#
+# Then freeze the rest from the server env into this file.
+#
+# Placeholder packages matching local scientific stack (versions from requirements-lock.txt
+# where possible). Re-freeze on server after CUDA torch install.
+
+numpy==2.3.5
+pandas==2.3.3
+scikit-learn==1.7.2
+scipy==1.16.3
+PyYAML==6.0.3
+xgboost==3.1.2
+optuna==4.6.0
+tqdm==4.67.1
+# torch: install separately with matching CUDA wheel; do not use CPU wheel on H200.

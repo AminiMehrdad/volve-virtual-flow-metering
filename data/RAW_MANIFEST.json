@@ -1,0 +1,17 @@
+{
+  "files": [
+    {
+      "path": "data/raw/Volve production data.xlsx",
+      "sha256": "514d4e38763e09be7fbad12313429909b9799b1a6ec999bf5f36e0df1b6c9cae",
+      "bytes": 2342595,
+      "sheet_used": "Daily Production Data",
+      "notes": "Immutable raw Equinor Volve production release copy. Do not edit."
+    }
+  ],
+  "policy": {
+    "raw_immutable": true,
+    "fail_on_hash_mismatch": true,
+    "no_synthetic_rows": true,
+    "no_target_imputation_any_split": true
+  }
+}

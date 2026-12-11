@@ -1,0 +1,15 @@
+# Locked before any training or validation comparison.
+# Ablation arms are built and reported. They are not candidates for selection.
+primary_arm: t0_core
+ablation_arms:
+  - t0_eng
+  - t2_core
+  - t2_eng
+task: A1_sensors_only_VFM
+target_mode: oil
+seq_len: 10
+window_policy: 10_consecutive_calendar_days_same_well
+split: C_73_9_18
+selection_rule: primary_arm_predeclared_do_not_choose_from_validation_or_test
+oil_lags: removed
+test_scoring: forbidden

@@ -1,0 +1,26 @@
+# Fair HPO on Task A1 CNN–LSTM — VALIDATION fitness only. No Test.
+run_status: DEVELOPMENT
+experiment_name: task_a1_cnn_lstm_fair_hpo
+task: A1
+methods: [random, optuna_tpe, pso]
+n_trials: 8
+seed: 0
+search_space: configs/search_spaces/a1_cnn1d_lstm.yaml
+base_train_config: configs/experiments/task_a1_cnn_lstm_val_campaign.yaml
+outputs_dir: outputs/hpo/task_a1_cnn_lstm_fair
+freeze_path: configs/frozen/task_a1_cnn_lstm_finalist.yaml
+
+# Short train budget per trial (fitness only)
+trial_epochs: 6
+trial_early_stopping_patience: 3
+device: cpu
+
+pso:
+  n_particles: 4
+  n_iters: 3
+  use_gdm_stopping: true
+  gdm_threshold: 0.005
+
+notes: >
+  Fair comparison under identical search space and n_trials.
+  Best method/config frozen for later multi-seed / Test-once.

@@ -1,0 +1,109 @@
+# Task A1 temporal few-shot adaptation experiment configuration.
+# STATUS: protocol only — do NOT execute until explicitly approved.
+# Zero-shot LOWO remains a separate evaluation track (do not overwrite its artifacts).
+
+# Runner exists (scripts/experiment_task_a1_fewshot.py) but requires --execute.
+# Default CLI refuses to run; do not execute until explicitly approved.
+status: protocol_only_do_not_execute
+split_config: configs/splits.yaml
+# Split-aware panel (locked C_73_9_18 labels). Must include column `split`.
+# Verified against daily_processed.csv: same row count/order/keys/targets;
+# `split` is metadata only — never a model feature.
+processed_data: data/processed/daily_with_split.csv
+outputs_dir: outputs/diagnostics/task_a1_fewshot
+report_path: docs/TASK_A1_FEWSHOT_RESULTS.md  # produced only when experiment is run
+protocol_path: docs/TASK_A1_FEWSHOT_PROTOCOL.md
+runner_doc: docs/TASK_A1_FEWSHOT_RUNNER.md
+seed: 42
+seed_list: [42]
+
+# Locked cutoffs (must match configs/splits.yaml C_73_9_18)
+train_end: '2015-03-31'
+val_end: '2015-08-31'
+
+# Global model (frozen from prior A1 research; not re-tuned on TEST)
+feature_set: A1_physical_compact
+scaler: robust
+artifact_policy: keep_zeros
+xgb_params:
+  n_estimators: 300
+  max_depth: 5
+  learning_rate: 0.03
+
+# Temporal few-shot budgets (calendar days from first eligible operating day)
+calendar_budgets_days: [7, 14, 30]
+min_calib_operating_days: 5
+min_eval_operating_days: 10
+
+# Per-method minimum valid calibration rows (finite y; finite yhat when method needs it)
+min_calib_mean: 1
+min_bias_correction: 2
+min_linear_calibration: 3
+# Per-well XGB: frozen at 30 — do NOT tune using evaluation results
+min_per_well_train: 30
+
+# Subsequent operating days after eval_start. Include train so operational budgets
+# have distinct post-calib date ranges; those train-period labels are never used for fitting.
+# Method selection still uses the val subset of evaluation rows only.
+eval_splits: [train, val, test]
+
+# Two evaluation modes (both must be reported; do not conflate)
+# - common_evaluation_window: identical eval rows for K=7,14,30; eval starts after 30-day horizon
+# - operational_evaluation: eval starts immediately after each K's calib_end; different periods
+evaluation_modes:
+  - common_evaluation_window
+  - operational_evaluation
+common_horizon_days: 30  # must equal max(calendar_budgets_days)
+primary_budget_comparison_mode: common_evaluation_window
+operational_mode_label: >
+  Operational comparison with different evaluation periods
+  (not a pure calibration-budget effect).
+
+# Counts reported for every (well, mode, budget): calendar_days, calendar_span_days,
+# n_operating_days, n_valid_calibration_rows, n_evaluation_rows,
+# eval_start, eval_date_min, eval_date_max
+
+# Methods (executed only when experiment is approved)
+methods:
+  - zero_shot_global_xgb          # no target-well labels; same eval rows as few-shot
+  - calibration_mean              # explicit baseline: constant mean(y) on calib window
+  - bias_correction               # yhat' = yhat + b; b = mean(y - yhat) on calib only
+  - linear_calibration            # yhat' = a * yhat + b; OLS on calib only
+  - per_well_xgb                  # only if n_valid >= min_per_well_train else insufficient_data
+  - train_mean_reference          # equal-info weak reference (training wells train mean)
+
+# Selection among adaptation methods (when run): use held-out well VALIDATION
+# subset of eval rows only — never TEST for selection.
+select_method_on: val_subset_of_eval
+
+# Reporting policy (see docs/TASK_A1_FEWSHOT_PROTOCOL.md §6)
+reporting:
+  primary_development_split: val
+  final_evaluation_split: test
+  train_period_label: post_calibration_train_period_evaluation
+  pooled_metrics: supplementary_only
+  require_split_specific_tables: true
+  macro_average: equal_weight_per_well  # not sample-weighted / pooled-dominant
+  methods_share_eval_rows_within_k: true
+
+forbidden:
+  - random_calibration_days
+  - test_for_feature_or_method_selection
+  - well_id_features
+  - neural_nets
+  - pso
+  - genetic_algorithms
+  - task_B_gated_residual
+  - modifying_existing_baselines
+  - overwriting_zero_shot_artifacts
+  - tuning_min_per_well_train_on_evaluation
+  - treating_operational_eval_as_pure_budget_effect
+
+zero_shot_track:
+  preserve_unchanged: true
+  artifacts_dir: outputs/diagnostics/task_a1_domain_robust
+  note: >
+    Zero-shot LOWO results are a separate operational setting. Do not describe
+    zero-shot transfer as successful; R2 is largely negative. Few-shot is a
+    different setting that uses limited target-well labels. Do not modify
+    previous zero-shot results or baselines.

@@ -1,0 +1,42 @@
+run_status: DEVELOPMENT
+experiment_name: task_a1_cnn_lstm_finalist
+task: A1
+model: cnn_lstm
+architecture_name: A1_CNN1D_LSTM_v1
+feature_set_name: A1_base_sensors
+training_window_policy: all_eligible_observed_row_windows
+feature_cols:
+- ON_STREAM_HRS
+- AVG_DOWNHOLE_PRESSURE
+- AVG_DOWNHOLE_TEMPERATURE
+- AVG_DP_TUBING
+- AVG_CHOKE_SIZE_P
+- AVG_WHP_P
+- AVG_WHT_P
+- DP_CHOKE_SIZE
+processed_data: data/processed/daily_with_split.csv
+split_config: configs/splits.yaml
+results_dir: results/runs
+seq_len: 10
+epochs: 40
+early_stopping_patience: 8
+early_stopping_min_delta: 0.0
+batch_size: 64
+learning_rate: 0.0018029623041104215
+weight_decay: 0.0
+optimizer: adam
+loss: mse
+seed: 0
+deterministic: true
+device: cpu
+n_filters_l1: 41
+n_filters_l2: 23
+kernel_size: 2
+lstm_units: 126
+lstm_layers: 1
+lstm_dropout: 0.29302832645710114
+dense_units: 84
+notes: "Val-only campaign under locked C_73_9_18. Metrics are for development / selection\
+  \ on validation \u2014 not Test claims. Fabricated manuscript R\xB2 not targeted.\n"
+hpo_selected_method: optuna_tpe
+hpo_selected_val_fitness: 42176.22265625

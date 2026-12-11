@@ -1,0 +1,25 @@
+split_config: configs/splits.yaml
+processed_data: data/processed/daily_processed.csv
+outputs_dir: outputs/diagnostics/task_a1_domain_robust
+report_path: docs/TASK_A1_DOMAIN_ROBUST_REPORT.md
+seed: 42
+seed_list: [42]
+
+# Frozen from prior A1 research (val-selected); not re-tuned on TEST.
+feature_set: A1_physical_compact
+model_family: xgboost
+xgb_params:
+  n_estimators: 300
+  max_depth: 5
+  learning_rate: 0.03
+rf_params:
+  n_estimators: 200
+  max_depth: 8
+  min_samples_leaf: 5
+ridge_alpha: 1.0
+
+scalers: [none, standard, robust]
+artifact_policies: [keep_zeros, zeros_to_nan_with_indicator, drop_downhole_features]
+
+# Selection of scaler/artifact policy uses LOWO validation metrics only (never TEST).
+select_on: lowo_validation

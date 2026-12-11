@@ -1,0 +1,125 @@
+# Ablation protocol registration — NOT executed until user approval.
+# Baseline: Wave-2 Optuna TPE finalist (read-only freeze file).
+run_status: DEVELOPMENT
+evidence_class: ablation_validation_multiseed_h200
+experiment_name: task_a1_cnn_lstm_h200_wave2_finalist_ablation
+task: A1
+host: h200
+protocol_doc: docs/ABLATION_PROTOCOL_A1_WAVE2_FINALIST.md
+finalist_config: configs/frozen/task_a1_cnn_lstm_h200_wave2_finalist.yaml
+finalist_immutable: true
+
+# Locked data protocol (unchanged from finalist / HPO)
+processed_data: data/processed/daily_with_split.csv
+split_config: configs/splits.yaml
+split_identifier: C_73_9_18
+feature_set_name: A1_base_sensors
+training_window_policy: all_eligible_observed_row_windows
+seq_len: 10
+
+# Train schedule — extended vs HPO (winner still improving at epoch 8)
+max_epochs: 40
+early_stopping_patience: 8
+early_stopping_min_delta: 0.0
+batch_size: 64
+learning_rate: 0.0009380777234009729
+optimizer: adam
+loss: mse
+weight_decay: 0.0
+deterministic: true
+device: cuda
+
+# Multi-seed stability
+seeds: [0, 1, 2, 3, 4]
+
+# Frozen structural hparams from Optuna winner (A0)
+frozen_hparams:
+  n_filters_l1: 8
+  n_filters_l2: 70
+  kernel_size: 3
+  lstm_units: 125
+  lstm_layers: 1
+  lstm_dropout: 0.17284720032535106
+  dense_units: 82
+
+outputs_dir: outputs/ablation/task_a1_cnn_lstm_h200_wave2_finalist
+
+selection:
+  primary_metric: validation_mse
+  secondary_metrics: [validation_mae, validation_rmse, validation_r2]
+  test_access: forbidden
+  aggregate: mean_std_over_seeds
+
+guards:
+  require_llama_pids_alive: true
+  min_free_vram_gib: 40.0
+  abort_on_test_label_access: true
+  do_not_modify_finalist: true
+  do_not_write_hpo_dirs: true
+
+# Exact param counts measured on current nets with frozen dims (re-verify at run)
+param_counts_reference:
+  A0: 110865
+  A1: 77915
+  A2: 7855
+  A3: 110865
+  A4: 236865
+
+ablations:
+  - id: A0
+    name: full_cnn_lstm
+    role: baseline
+    architecture_name: A1_CNN1D_LSTM_v1
+    deltas: {}
+    notes: "Exact frozen finalist. Primary baseline."
+
+  - id: A1
+    name: lstm_only
+    role: remove_cnn
+    architecture_name: A1_LSTM_only
+    deltas:
+      remove: [cnn1d]
+      lstm_input: raw_features
+    notes: "LSTM on raw 8 features; CNN filters unused. Capacity ~0.70x A0."
+
+  - id: A2
+    name: cnn_only
+    role: remove_lstm
+    architecture_name: A1_CNN1D_only
+    deltas:
+      remove: [lstm]
+      pooling: global_average_over_time
+    notes: "Severe capacity drop (~0.07x). Compare with capacity caveat."
+
+  - id: A3
+    name: full_no_dropout_config
+    role: dropout_config_null_audit
+    architecture_name: A1_CNN1D_LSTM_v1
+    deltas:
+      lstm_dropout: 0.0
+    train: false
+    n_trainings: 0
+    notes: >
+      APPROVED as Null Audit only. Under lstm_layers=1, torch.nn.LSTM dropout is
+      inactive; A3 ≡ A0 behaviorally. No training runs. See A3_NULL_AUDIT.md.
+
+  - id: A4
+    name: full_lstm_2layer
+    role: depth_and_active_dropout
+    architecture_name: A1_CNN1D_LSTM_v1
+    deltas:
+      lstm_layers: 2
+    notes: >
+      Doubles depth; activates inter-layer lstm_dropout at finalist rate.
+      Joint confound: capacity + dropout. ~2.14x params.
+
+budget:
+  n_ablations_trained: 4  # A0 A1 A2 A4
+  n_seeds: 5
+  n_trainings: 20
+  a3_mode: null_audit_no_training
+  wall_time_reserve_min: 90
+
+notes: >
+  User-approved with A3 Null Audit (no duplicate A3 trainings).
+  Test forbidden. Finalist YAML read-only.

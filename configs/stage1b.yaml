@@ -1,0 +1,33 @@
+# Stage 1b. Diagnostics and fair A1 baselines.
+# No PSO, no random search, no Optuna, no Test.
+# docs/DECISION_GATE.md is the selection rule. Do not retune these fields after seeing validation.
+experiment_name: stage1b_diagnostics
+primary_arm: t0_core
+seeds: [0, 1, 2, 3, 4]
+device: cuda
+deterministic: true
+max_epochs: 40
+patience: 8
+batch_size: 64
+learning_rate: 0.000938
+weight_decay: 0.0
+loss: mse
+optimizer: adam
+target_scaling: none
+output_layer: linear_unit
+early_stopping: chronological_holdout_last_10pct_of_fit_dates
+holdout_fraction: 0.10
+refit_on_all_fit_dates_for_selected_epoch_count: true
+n_folds: 4
+first_cut_fraction: 0.40
+block_length: 14
+bootstrap_resamples: 1000
+bootstrap_seed: 0
+single_well: "NO 15/9-F-14 H"
+single_well_validation_rows: 149
+extrapolation_fraction_threshold: 0.05
+a1_tie_order: [A1_ridge, A1_linear, A1_window_ridge, A1_xgboost, A1_window_xgboost]
+target_tie_order: [T0, T1, T3]
+outputs_dir: outputs/stage1b
+test_scoring: forbidden
+hpo: forbidden
