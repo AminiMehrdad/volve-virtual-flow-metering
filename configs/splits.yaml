@@ -1,0 +1,39 @@
+status: chosen
+chosen: C_73_9_18
+definition:
+  train: DATEPRD <= train_end
+  val: train_end < DATEPRD <= val_end
+  test: DATEPRD > val_end
+limitations:
+  - Test periods end at each well's end-of-life after trimming (wells do not share a common test end date).
+  - Mid-life shut-ins of F-12 and F-15 (Nov–Dec 2014) fall entirely in TRAIN under the chosen cutoffs.
+thresholds:
+  min_train_operating_days: 300
+  min_test_operating_days: 60
+lowo:
+  train_wells: all except held-out
+  train_time: DATEPRD <= train_end
+  primary_eval: held-out well on test period (DATEPRD > val_end)
+  secondary_eval: held-out well full history
+  well_one_hot: false
+chosen_cutoffs:
+  name: C_73_9_18
+  train_end: '2015-03-31'
+  val_end: '2015-08-31'
+  pooled_ratios_pct: 73/9/18
+candidates:
+  A_78_9_13:
+    train_end: '2015-06-30'
+    val_end: '2015-11-30'
+    pooled_ratios_pct: 78/9/13
+    rationale: Longer mid-era train; smaller test share.
+  B_83_5_11:
+    train_end: '2015-09-30'
+    val_end: '2015-12-31'
+    pooled_ratios_pct: 83/5/11
+    rationale: Longest train; shortest validation.
+  C_73_9_18:
+    train_end: '2015-03-31'
+    val_end: '2015-08-31'
+    pooled_ratios_pct: 73/9/18
+    rationale: More test days for short wells (esp. F-1 C); chosen for revision experiments.

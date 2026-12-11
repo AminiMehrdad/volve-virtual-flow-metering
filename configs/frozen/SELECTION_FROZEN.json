@@ -1,0 +1,10 @@
+{
+  "frozen": true,
+  "frozen_at": "2026-12-09",
+  "finalist_config": "configs/frozen/task_a1_cnn_lstm_finalist.yaml",
+  "hpo_summary": "outputs/hpo/task_a1_cnn_lstm_fair/hpo_summary.json",
+  "selection_split": "validation",
+  "test_policy": "score_once_after_this_freeze",
+  "training_window_policy": "all_eligible_observed_row_windows",
+  "note": "Do not retune after this freeze. Test-once script refuses a second score unless --force-rescore."
+}

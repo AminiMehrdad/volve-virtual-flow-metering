@@ -1,0 +1,32 @@
+name: oil_forecasting
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - pandas
+  - openpyxl
+  - scipy
+  - scikit-learn
+  - xgboost
+  - pyyaml
+  - tqdm
+  - matplotlib
+  - seaborn
+  - jupyterlab
+  - pytest
+  - optuna
+  - shap
+  - pytorch
+  - pytorch-cuda=12.4
+  - torchvision
+  - torchaudio
+  - pip:
+      - tabulate
+      # tab2img may be reimplemented locally in src/models/tab2img.py
+      # Install only if needed for parity experiments:
+      # - tab2img

@@ -1,0 +1,48 @@
+# Search space for PSO-CNN-LSTM
+# IMPORTANT: paper Table 7 was an exact copy of Table 6 — this file must include
+# BOTH CNN and LSTM parameters so regenerated tables are honest.
+model: cnn_lstm
+parameters:
+  # CNN trunk
+  n_filters_l1:
+    type: int
+    low: 8
+    high: 64
+  n_filters_l2:
+    type: int
+    low: 16
+    high: 128
+  kernel_size:
+    type: categorical
+    choices: [2, 3]
+  # LSTM temporal head
+  lstm_units:
+    type: int
+    low: 32
+    high: 256
+  lstm_layers:
+    type: int
+    low: 1
+    high: 3
+  lstm_dropout:
+    type: float
+    low: 0.0
+    high: 0.5
+  # shared training
+  dense_units:
+    type: int
+    low: 32
+    high: 512
+  learning_rate:
+    type: float
+    low: 1.0e-5
+    high: 1.0e-2
+    log: true
+  batch_size:
+    type: categorical
+    choices: [8, 16, 32, 52, 64]
+  sequence_length:
+    type: fixed
+    value: 10
+notes: >
+  Sequence = 10 consecutive tab2img frames (paper). Image size fixed by feature count.

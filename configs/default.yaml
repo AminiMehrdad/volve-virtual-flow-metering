@@ -1,0 +1,119 @@
+# Default experiment settings — resolve paths relative to project root.
+
+project:
+  name: oil_forecasting_volve
+  random_seeds: [0, 1, 2, 3, 4]
+
+paths:
+  raw_xlsx: data/raw/Volve production data.xlsx
+  raw_sheet: Daily Production Data
+  processed_dir: data/processed
+  results_dir: results
+  outputs_dir: outputs
+  features_reconstruction: configs/features_reconstruction.yaml
+
+wells:
+  production:
+    - NO 15/9-F-1 C
+    - NO 15/9-F-11 H
+    - NO 15/9-F-12 H
+    - NO 15/9-F-14 H
+    - NO 15/9-F-15 D
+  excluded_injectors:
+    - NO 15/9-F-4 AH
+    - NO 15/9-F-5 AH
+  single_well_case: NO 15/9-F-14 H
+
+shut_in_policy:
+  approved: true
+  is_shutin: "ON_STREAM_HRS == 0"
+  is_partial: "0 < ON_STREAM_HRS < 24"
+  is_operating: "ON_STREAM_HRS > 0"
+  # F-1C: exclude zero WI row; keep producing WI row as label_suspect
+  f1c_wi:
+    exclude_zero_rows: true
+    keep_producing_as_label_suspect: true
+  # hours > 24: clip (24, 24.5] to 24 + flag; exclude hrs > 24.5 from rate-per-hour
+  hours_gt_24:
+    clip_upper_inclusive: 24.5
+    exclude_from_rate_if_gt: 24.5
+  long_shutin_run_days: 30
+  # Trim leading pre_production and trailing end_of_life shut-in runs from modeling set.
+  # Keep mid-life shut-ins.
+
+tasks:
+  A_vfm:
+    horizon: 0
+    allow_same_day_sensors: true
+    variants:
+      A1_sensors_only: {use_oil_lags: false}
+      A2_sensors_plus_oil_lags: {use_oil_lags: true, oil_lags: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    target: BORE_OIL_VOL
+  B_forecast:
+    horizon: 1
+    allow_same_day_sensors_at_t_plus_1: false
+    allow_calendar_at_t_plus_1: true
+    primary_target: rate_per_hour
+    operating_definition: "ON_STREAM_HRS > 0"  # includes partial days
+    secondary_volume:
+      - oracle_true_hours
+      - assumed_hours_24
+      - last_observed_hours
+    rate_lags: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    sensor_lags: [1]
+
+features:
+  sensor_ops:
+    - ON_STREAM_HRS
+    - AVG_DOWNHOLE_PRESSURE
+    - AVG_DOWNHOLE_TEMPERATURE
+    - AVG_DP_TUBING
+    - AVG_CHOKE_SIZE_P
+    - AVG_WHP_P
+    - AVG_WHT_P
+    - DP_CHOKE_SIZE
+    - BORE_GAS_VOL
+    - BORE_WAT_VOL
+  target_volume: BORE_OIL_VOL
+  calendar: [year, month, day, weekday]
+  well_one_hot_pooled: true
+  well_one_hot_in_lowo: false
+  image:
+    strategy: pad_to_next_square
+
+split:
+  method: global_calendar_cutoffs
+  shuffle: false
+  config: configs/splits.yaml
+  # chosen cutoffs pending user selection in configs/splits.yaml
+
+hpo:
+  primary: pso
+  baselines: [random_search, optuna_tpe, fixed_defaults]
+  shared_trial_budget: 50
+  pso:
+    use_gdm_stopping: true
+    gdm_threshold: 0.005
+  optuna:
+    sampler: tpe
+  search_space_files:
+    linear_xgb: configs/search_spaces/linear_xgb.yaml
+    cnn: configs/search_spaces/cnn.yaml
+    bilstm: configs/search_spaces/bilstm.yaml
+    cnn_lstm: configs/search_spaces/cnn_lstm.yaml
+
+training:
+  framework: pytorch
+  device: cuda
+  amp: true
+  early_stopping_patience: 20
+
+baselines:
+  - persistence
+  - moving_average_7d
+  - linear_regression
+
+scenarios:
+  - single_well
+  - pooled_multiwell
+  - lowo

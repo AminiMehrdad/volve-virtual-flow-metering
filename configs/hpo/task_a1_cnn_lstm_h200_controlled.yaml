@@ -1,0 +1,41 @@
+# Controlled A1 HPO on H200 — VALIDATION fitness only. No Test. No ablation.
+# Limited budget to observe interference with co-resident llama-server jobs.
+run_status: DEVELOPMENT
+experiment_name: task_a1_cnn_lstm_h200_controlled
+task: A1
+host: h200
+methods: [random, optuna_tpe, pso]
+n_trials: 3
+seed: 0
+search_space: configs/search_spaces/a1_cnn1d_lstm.yaml
+base_train_config: configs/experiments/task_a1_cnn_lstm_val_campaign.yaml
+outputs_dir: outputs/hpo/task_a1_cnn_lstm_h200_controlled
+freeze_path: configs/frozen/task_a1_cnn_lstm_h200_controlled_finalist.yaml
+protocol_report: outputs/hpo/task_a1_cnn_lstm_h200_controlled/HPO_PROTOCOL.md
+
+trial_epochs: 4
+trial_early_stopping_patience: 2
+device: cuda
+
+pso:
+  n_particles: 3
+  n_iters: 2
+  use_gdm_stopping: true
+  gdm_threshold: 0.005
+
+monitor:
+  # Abort if free VRAM falls below this (leaves headroom for llama-server)
+  min_free_vram_gib: 40.0
+  # Abort if any baseline llama-server PID disappears
+  require_llama_pids_alive: true
+  # Snapshot interval notes written around each trial
+  log_gpu_each_trial: true
+
+selection:
+  criterion: minimize_validation_mse
+  split: validation
+  test_access: forbidden
+
+notes: >
+  Controlled first HPO wave on shared H200. Do not touch llama-server.
+  Do not score Test. Ablation deferred until this wave is reviewed.

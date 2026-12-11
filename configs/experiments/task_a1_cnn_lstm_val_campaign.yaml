@@ -1,0 +1,49 @@
+# DEVELOPMENT val campaign for Task A1 CNN–LSTM.
+# Validation early-stopping only. Does NOT score Test.
+# Training windows: all eligible (protocol freeze). Contiguous-only is sensitivity-only.
+
+run_status: DEVELOPMENT
+experiment_name: task_a1_cnn_lstm_val_campaign
+task: A1
+model: cnn_lstm
+architecture_name: A1_CNN1D_LSTM_v1
+feature_set_name: A1_base_sensors
+training_window_policy: all_eligible_observed_row_windows
+feature_cols:
+  - ON_STREAM_HRS
+  - AVG_DOWNHOLE_PRESSURE
+  - AVG_DOWNHOLE_TEMPERATURE
+  - AVG_DP_TUBING
+  - AVG_CHOKE_SIZE_P
+  - AVG_WHP_P
+  - AVG_WHT_P
+  - DP_CHOKE_SIZE
+
+processed_data: data/processed/daily_with_split.csv
+split_config: configs/splits.yaml
+results_dir: results/runs
+
+seq_len: 10
+epochs: 40
+early_stopping_patience: 8
+early_stopping_min_delta: 0.0
+batch_size: 64
+learning_rate: 0.001
+weight_decay: 0.0
+optimizer: adam
+loss: mse
+seed: 0
+deterministic: true
+device: cpu
+
+n_filters_l1: 16
+n_filters_l2: 32
+kernel_size: 3
+lstm_units: 64
+lstm_layers: 1
+lstm_dropout: 0.0
+dense_units: 32
+
+notes: >
+  Val-only campaign under locked C_73_9_18. Metrics are for development /
+  selection on validation — not Test claims. Fabricated manuscript R² not targeted.

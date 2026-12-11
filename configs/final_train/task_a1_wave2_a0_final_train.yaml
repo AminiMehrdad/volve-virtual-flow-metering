@@ -1,0 +1,36 @@
+# Final Training — Frozen A0 only. Validation selection. Test forbidden.
+run_status: DEVELOPMENT
+evidence_class: final_training_validation_multiseed_h200
+experiment_name: task_a1_cnn_lstm_h200_wave2_a0_final_train
+task: A1
+host: h200
+finalist_config: configs/frozen/task_a1_cnn_lstm_h200_wave2_finalist.yaml
+finalist_immutable: true
+architecture_name: A1_CNN1D_LSTM_v1
+
+max_epochs: 40
+early_stopping_patience: 8
+early_stopping_min_delta: 0.0
+seeds: [0, 1, 2, 3, 4]
+device: cuda
+
+outputs_dir: outputs/final_train/task_a1_cnn_lstm_h200_wave2_a0
+
+selection:
+  checkpoint: best_validation_mse
+  test_access: forbidden
+  report_all_seeds: true
+  forbid_best_seed_only_claim: true
+
+guards:
+  require_llama_pids_alive: true
+  min_free_vram_gib: 40.0
+  abort_on_test_label_access: true
+  do_not_modify_finalist: true
+  do_not_write_hpo_dirs: true
+  do_not_run_ablation: true
+
+notes: >
+  Final Training under FINAL_TRAINING_READINESS approval.
+  Report mean±std±CV over five seeds; never best-seed alone as the result.
+  Test remains locked.

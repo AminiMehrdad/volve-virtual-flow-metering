@@ -1,0 +1,40 @@
+# Search space for PSO-CNN (paper Table 6 regeneration)
+model: cnn
+parameters:
+  n_filters_l1:
+    type: int
+    low: 8
+    high: 64
+  n_filters_l2:
+    type: int
+    low: 16
+    high: 128
+  n_filters_l3:
+    type: int
+    low: 16
+    high: 256
+  kernel_size:
+    type: categorical
+    choices: [2, 3]
+  dense_units:
+    type: int
+    low: 32
+    high: 512
+  dropout:
+    type: float
+    low: 0.0
+    high: 0.5
+  learning_rate:
+    type: float
+    low: 1.0e-5
+    high: 1.0e-2
+    log: true
+  batch_size:
+    type: categorical
+    choices: [16, 32, 52, 64, 128]
+  activation:
+    type: categorical
+    choices: [relu, gelu, selu, elu]
+notes: >
+  Image size is FIXED by feature count (pad_to_next_square), not searched.
+  Replace placeholder bounds with manuscript Table 6 values before final runs.

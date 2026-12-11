@@ -1,0 +1,46 @@
+# Wave-2 A1 HPO on H200 — equal eval budget across methods.
+# VALIDATION fitness only. No Test. No ablation. No final training.
+run_status: DEVELOPMENT
+experiment_name: task_a1_cnn_lstm_h200_wave2
+task: A1
+host: h200
+wave: 2
+methods: [random, optuna_tpe, pso]
+# Equal evaluation budget for all methods
+n_trials: 10
+seed: 0
+search_space: configs/search_spaces/a1_cnn1d_lstm.yaml
+base_train_config: configs/experiments/task_a1_cnn_lstm_val_campaign.yaml
+outputs_dir: outputs/hpo/task_a1_cnn_lstm_h200_wave2
+freeze_path: configs/frozen/task_a1_cnn_lstm_h200_wave2_finalist.yaml
+protocol_report: outputs/hpo/task_a1_cnn_lstm_h200_wave2/HPO_PROTOCOL.md
+
+# Identical train schedule for every trial / method
+trial_epochs: 8
+trial_early_stopping_patience: 3
+device: cuda
+
+# PSO structure (documented). Hard cap max_evals == n_trials for fairness.
+pso:
+  n_particles: 5
+  n_iters: 5
+  w: 0.7
+  c1: 1.5
+  c2: 1.5
+  use_gdm_stopping: true
+  gdm_threshold: 0.005
+  # Enforced in runner: max_evals = n_trials (=10)
+
+monitor:
+  min_free_vram_gib: 40.0
+  require_llama_pids_alive: true
+  log_gpu_each_trial: true
+
+selection:
+  criterion: minimize_validation_mse
+  split: validation
+  test_access: forbidden
+
+notes: >
+  Wave-2 equal-budget HPO. Does not overwrite wave-1 outputs.
+  Search space and C_73_9_18 split unchanged. No Test / ablation.

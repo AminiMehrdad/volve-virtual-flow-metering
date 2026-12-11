@@ -1,0 +1,70 @@
+# Search space for PSO-BiLSTM (paper Table 5; manuscript mentioned ~19 hyperparameters)
+model: bilstm
+parameters:
+  units_l1:
+    type: int
+    low: 16
+    high: 256
+  units_l2:
+    type: int
+    low: 16
+    high: 256
+  units_l3:
+    type: int
+    low: 16
+    high: 256
+  units_l4:
+    type: int
+    low: 16
+    high: 128
+  dropout_l1:
+    type: categorical
+    choices: [0, 1]
+  dropout_l2:
+    type: categorical
+    choices: [0, 1]
+  dropout_l3:
+    type: categorical
+    choices: [0, 1]
+  dropout_l4:
+    type: categorical
+    choices: [0, 1]
+  dropout_rate:
+    type: float
+    low: 0.0
+    high: 0.5
+  normalize_l1:
+    type: categorical
+    choices: [0, 1]
+  normalize_l2:
+    type: categorical
+    choices: [0, 1]
+  normalize_l3:
+    type: categorical
+    choices: [0, 1]
+  normalize_l4:
+    type: categorical
+    choices: [0, 1]
+  activation_l1:
+    type: categorical
+    choices: [relu, elu, gelu, tanh, linear]
+  activation_l2:
+    type: categorical
+    choices: [relu, elu, gelu, tanh, linear]
+  activation_l3:
+    type: categorical
+    choices: [relu, elu, gelu, tanh, linear]
+  activation_l4:
+    type: categorical
+    choices: [relu, elu, gelu, tanh, linear]
+  learning_rate:
+    type: float
+    low: 1.0e-5
+    high: 1.0e-2
+    log: true
+  batch_size:
+    type: categorical
+    choices: [16, 32, 52, 64, 128]
+notes: >
+  Sequence length defaults to 10 days (paper). Expand/contract this YAML to match
+  the exact 19-HPO set used in the manuscript before claiming Table 5 parity.

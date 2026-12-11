@@ -1,0 +1,27 @@
+# Stage 1. Fixed hyperparameters. One seed. Validation only.
+# No PSO, no random search, no Optuna, no Test.
+experiment_name: stage1_primary_arm_t0_core
+primary_arm: t0_core
+target_mode: oil
+seed: 0
+device: cuda
+deterministic: true
+max_epochs: 40
+patience: 8
+batch_size: 64
+learning_rate: 0.000938
+weight_decay: 0.0
+loss: mse
+optimizer: adam
+linear_xgb:
+  seed: 0
+  n_estimators: 200
+  max_depth: 4
+  learning_rate: 0.05
+  subsample: 0.8
+  colsample_bytree: 0.8
+  n_folds: 4
+  first_cut_fraction: 0.40
+outputs_dir: outputs/stage1_primary_arm
+test_scoring: forbidden
+hpo: forbidden

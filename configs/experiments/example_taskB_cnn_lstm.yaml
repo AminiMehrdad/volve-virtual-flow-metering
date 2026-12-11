@@ -1,0 +1,11 @@
+# Example experiment config (NOT runnable until prepare_data + approvals)
+inherits: configs/default.yaml
+experiment_name: example_taskB_cnn_lstm_single_well
+task: B_forecast
+scenario: single_well
+model: cnn_lstm
+hpo_method: pso
+seed: 0
+notes: >
+  Copy and edit this file for real runs. prepare_data must succeed first.
+  shut_in_policy.approved must be true before applying shut-in filters.

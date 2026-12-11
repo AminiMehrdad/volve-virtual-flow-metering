@@ -1,0 +1,59 @@
+# Validation-only diagnostic config for A1 temporal / ON_STREAM_HRS sensitivity.
+# NOT production. NOT HPO. Does not score Test.
+# Gap/span thresholds are FIXED here before metric inspection.
+
+run_status: DIAGNOSTIC_VALIDATION_ONLY
+evidence_class: descriptive_diagnostic_not_model_selection
+
+processed_data: data/processed/daily_with_split.csv
+split_config: configs/splits.yaml
+outputs_dir: outputs/diagnostics/task_a1_temporal_sensitivity
+report_path: docs/A1_TEMPORAL_SENSITIVITY_REPORT.md
+
+seed: 0
+seq_len: 10
+feature_cols:
+  - ON_STREAM_HRS
+  - AVG_DOWNHOLE_PRESSURE
+  - AVG_DOWNHOLE_TEMPERATURE
+  - AVG_DP_TUBING
+  - AVG_CHOKE_SIZE_P
+  - AVG_WHP_P
+  - AVG_WHT_P
+  - DP_CHOKE_SIZE
+
+hours_col: ON_STREAM_HRS
+
+# Predeclared temporal groups (do not retune after seeing metrics)
+gap_rules:
+  mild_max_gap_days: 3
+  # contiguous: max_gap_days <= 1
+  # mild_gaps: 1 < max_gap_days <= 3
+  # large_gaps: max_gap_days > 3
+
+span_rules:
+  short_max_span_days: 9
+  medium_max_span_days: 14
+  # short_span: span <= 9
+  # medium_span: 9 < span <= 14
+  # long_span: span > 14
+
+min_group_n: 30
+
+# Diagnostic CNN training (uses existing A1_CNN1D_LSTM_v1 class; does not edit it)
+cnn:
+  epochs: 12
+  batch_size: 64
+  learning_rate: 0.001
+  device: cpu
+  n_filters_l1: 16
+  n_filters_l2: 32
+  kernel_size: 3
+  lstm_units: 64
+  lstm_layers: 1
+  dense_units: 32
+
+notes: >
+  Analysis A compares full 8-feature CNN, CNN without ON_STREAM_HRS, and
+  hours-only linear baseline on identical eligible train/val sequences.
+  Analyses B/C stratify validation predictions by predeclared gap/span groups.

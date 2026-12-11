@@ -1,0 +1,50 @@
+# Search space for PSO-Linear-XGBoost-Linear (paper Table 4 regeneration)
+# Bounds are placeholders to be aligned with the manuscript tables before real HPO.
+model: linear_xgb
+parameters:
+  learning_rate:
+    type: float
+    low: 0.001
+    high: 0.5
+    log: true
+  max_depth:
+    type: int
+    low: 2
+    high: 12
+  min_child_weight:
+    type: float
+    low: 0.1
+    high: 10.0
+  subsample:
+    type: float
+    low: 0.5
+    high: 1.0
+  colsample_bytree:
+    type: float
+    low: 0.5
+    high: 1.0
+  reg_alpha:
+    type: float
+    low: 1.0e-8
+    high: 10.0
+    log: true
+  reg_lambda:
+    type: float
+    low: 1.0e-8
+    high: 10.0
+    log: true
+  gamma:
+    type: float
+    low: 0.0
+    high: 5.0
+  n_estimators:
+    type: int
+    low: 50
+    high: 800
+  fit_intercept:
+    type: categorical
+    choices: [0, 1]
+notes: >
+  Align numeric bounds with the paper PSO ranges before running final HPO.
+  Linear blend / weighting parameters will be added explicitly once the hybrid
+  combination rule is locked in code.
